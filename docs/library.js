@@ -30,7 +30,7 @@ function forget(id){
  banks.delete(id)
  for(let [key,val] of cache)if(key.startsWith(id+':')){cache.delete(key);cacheSize-=val.size}
 }
-async function bank(id){
+async function loadInstrumentZones(id){
  if(id==='piano')return Object.keys(buffers).map(k=>({root:+k,buffer:buffers[k],gain:1}))
  if(catalog[id])return catalog[id].map(([name,root,gain])=>({root,gain,url:'samples/'+id+'/'+name+'.mp3'}))
  await libraryReady
@@ -40,7 +40,7 @@ async function bank(id){
  return readFont(await item.font.arrayBuffer()).program(item.program)
 }
 async function sampleFor(id,n,velocity){
- if(!banks.has(id))banks.set(id,bank(id))
+ if(!banks.has(id))banks.set(id,loadInstrumentZones(id))
  const zones=await banks.get(id),vel=Math.max(1,Math.min(127,Math.round(velocity*95)))
  const score=z=>Math.abs(n-z.root)+10000*Math.max(0,(z.low??0)-n,n-(z.high??127))+100*Math.max(0,(z.min??0)-vel,vel-(z.max??127))
  let best=0,cost=Infinity
